@@ -47,8 +47,8 @@ export interface BenchmarkRun {
 }
 
 export const BENCHMARK: BenchmarkRun = {
-  "runId": "202609220058543783",
-  "generatedAt": "2026-09-21T19:56:33Z",
+  "runId": "202612172211009f5c",
+  "generatedAt": "2026-12-17T17:07:21Z",
   "source": "bench/run.py",
   "scenario": {
     "jobs": 500,
@@ -57,7 +57,7 @@ export const BENCHMARK: BenchmarkRun = {
     "warmupJobs": 50
   },
   "machine": {
-    "os": "Linux 7.0.0-31-generic",
+    "os": "Linux 7.0.0-44-generic",
     "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
     "cores": 12,
     "ramGb": 13.5,
@@ -67,9 +67,9 @@ export const BENCHMARK: BenchmarkRun = {
   "redis": {
     "kind": "remote",
     "provider": "Redis Cloud",
-    "region": "ap-south-1",
-    "version": "8.6.2",
-    "rttMsAvg": 38.64
+    "region": null,
+    "version": "8.8.0",
+    "rttMsAvg": 36.57
   },
   "runtimes": [
     {
@@ -79,20 +79,20 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Python 3.12.12",
       "backend": "redis",
       "concurrencyModel": "4 worker threads (workers=4)",
-      "enqueuePerSecond": 7.5,
+      "enqueuePerSecond": 7.2,
       "drainPerSecond": 1.1,
-      "backlogAtSubmitEnd": 435,
+      "backlogAtSubmitEnd": 430,
       "latencyMs": {
-        "p50": 217307.73,
-        "p95": 384329.61,
-        "p99": 395772.68,
-        "max": 402595.51
+        "p50": 194350.51,
+        "p95": 385088.42,
+        "p99": 397622.15,
+        "max": 404984.6
       },
       "idle": {
         "cpuPct": 0.47,
-        "rssMb": 45.7
+        "rssMb": 45.1
       },
-      "commandsPerJob": null
+      "commandsPerJob": 50.33
     },
     {
       "id": "celery-redis",
@@ -101,20 +101,20 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Python 3.12.12",
       "backend": "redis",
       "concurrencyModel": "4 prefork processes (-c 4, Celery's default pool)",
-      "enqueuePerSecond": 29.2,
-      "drainPerSecond": 14.2,
-      "backlogAtSubmitEnd": 261,
+      "enqueuePerSecond": 26.5,
+      "drainPerSecond": 13,
+      "backlogAtSubmitEnd": 256,
       "latencyMs": {
-        "p50": 9086.83,
-        "p95": 17243.96,
-        "p99": 17976.98,
-        "max": 18159.83
+        "p50": 9662.97,
+        "p95": 18713,
+        "p99": 19481.86,
+        "max": 19682.21
       },
       "idle": {
         "cpuPct": 0.07,
-        "rssMb": 212.3
+        "rssMb": 211.9
       },
-      "commandsPerJob": null
+      "commandsPerJob": 10.32
     },
     {
       "id": "dramatiq-redis",
@@ -123,20 +123,20 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Python 3.12.12",
       "backend": "redis",
       "concurrencyModel": "1 process x 4 threads (--processes 1 --threads 4)",
-      "enqueuePerSecond": 23.5,
-      "drainPerSecond": 23.4,
+      "enqueuePerSecond": 28.9,
+      "drainPerSecond": 28.9,
       "backlogAtSubmitEnd": 1,
       "latencyMs": {
-        "p50": 48.76,
-        "p95": 150.85,
-        "p99": 278.17,
-        "max": 552.92
+        "p50": 40.42,
+        "p95": 65.81,
+        "p99": 191.63,
+        "max": 483.69
       },
       "idle": {
-        "cpuPct": 0.13,
+        "cpuPct": 0.1,
         "rssMb": 53.6
       },
-      "commandsPerJob": null
+      "commandsPerJob": 14.49
     },
     {
       "id": "rq-redis",
@@ -145,20 +145,20 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Python 3.12.12",
       "backend": "redis",
       "concurrencyModel": "4 `rq worker` processes (forks a child per job — RQ's default)",
-      "enqueuePerSecond": 13.9,
-      "drainPerSecond": 4.5,
-      "backlogAtSubmitEnd": 339,
+      "enqueuePerSecond": 14.9,
+      "drainPerSecond": 4.6,
+      "backlogAtSubmitEnd": 344,
       "latencyMs": {
-        "p50": 37521.51,
-        "p95": 71311.83,
-        "p99": 74303.08,
-        "max": 75221.71
+        "p50": 37014.15,
+        "p95": 71909.94,
+        "p99": 75322.99,
+        "max": 75998.58
       },
       "idle": {
         "cpuPct": 0,
-        "rssMb": 131.7
+        "rssMb": 131.6
       },
-      "commandsPerJob": null
+      "commandsPerJob": 60.26
     },
     {
       "id": "bullmq-redis",
@@ -167,20 +167,20 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Node v24.12.0",
       "backend": "redis",
       "concurrencyModel": "4 concurrent jobs in one process (concurrency: 4)",
-      "enqueuePerSecond": 23.6,
-      "drainPerSecond": 23.6,
-      "backlogAtSubmitEnd": 1,
+      "enqueuePerSecond": 29.1,
+      "drainPerSecond": 29.1,
+      "backlogAtSubmitEnd": 4,
       "latencyMs": {
-        "p50": 64.92,
-        "p95": 155.6,
-        "p99": 198.92,
-        "max": 450.64
+        "p50": 48.98,
+        "p95": 149.16,
+        "p99": 168.28,
+        "max": 388.04
       },
       "idle": {
-        "cpuPct": 0,
-        "rssMb": 96.2
+        "cpuPct": 0.03,
+        "rssMb": 92.7
       },
-      "commandsPerJob": null
+      "commandsPerJob": 39.47
     },
     {
       "id": "flexiq-node-redis",
@@ -189,20 +189,20 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Node v24.12.0",
       "backend": "redis",
       "concurrencyModel": "4 concurrent jobs in one process (concurrency: 4)",
-      "enqueuePerSecond": 7.8,
-      "drainPerSecond": 0.8,
-      "backlogAtSubmitEnd": 447,
+      "enqueuePerSecond": 6.9,
+      "drainPerSecond": 0.9,
+      "backlogAtSubmitEnd": 434,
       "latencyMs": {
-        "p50": 280714.27,
-        "p95": 520533.6,
-        "p99": 541480.8,
-        "max": 544659.56
+        "p50": 254822.07,
+        "p95": 453616.99,
+        "p99": 470315.37,
+        "max": 473892.44
       },
       "idle": {
-        "cpuPct": 0.47,
-        "rssMb": 94.6
+        "cpuPct": 0.6,
+        "rssMb": 95.2
       },
-      "commandsPerJob": null
+      "commandsPerJob": 56.25
     },
     {
       "id": "flexiq-sqlite",
@@ -211,17 +211,17 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Python 3.12.12",
       "backend": "sqlite",
       "concurrencyModel": "4 worker threads (workers=4)",
-      "enqueuePerSecond": 5417.7,
-      "drainPerSecond": 143.3,
-      "backlogAtSubmitEnd": 484,
+      "enqueuePerSecond": 6265,
+      "drainPerSecond": 124.5,
+      "backlogAtSubmitEnd": 492,
       "latencyMs": {
-        "p50": 1702.36,
-        "p95": 3247.31,
-        "p99": 3346.9,
-        "max": 3397.41
+        "p50": 1820.91,
+        "p95": 3775.38,
+        "p99": 3884.75,
+        "max": 3936.48
       },
       "idle": {
-        "cpuPct": 0.27,
+        "cpuPct": 0.23,
         "rssMb": 50.4
       },
       "commandsPerJob": null
@@ -233,18 +233,18 @@ export const BENCHMARK: BenchmarkRun = {
       "language": "Node v24.12.0",
       "backend": "sqlite",
       "concurrencyModel": "4 concurrent jobs in one process (concurrency: 4)",
-      "enqueuePerSecond": 4569.4,
-      "drainPerSecond": 772.2,
-      "backlogAtSubmitEnd": 481,
+      "enqueuePerSecond": 818,
+      "drainPerSecond": 266.5,
+      "backlogAtSubmitEnd": 309,
       "latencyMs": {
-        "p50": 330.89,
-        "p95": 526.82,
-        "p99": 534.44,
-        "max": 538.3
+        "p50": 530.66,
+        "p95": 1238.51,
+        "p99": 1257.79,
+        "max": 1264.85
       },
       "idle": {
         "cpuPct": 0.2,
-        "rssMb": 99.3
+        "rssMb": 101.5
       },
       "commandsPerJob": null
     }
@@ -253,10 +253,10 @@ export const BENCHMARK: BenchmarkRun = {
     "Every entrant runs its workers and its producer as separate processes, submits serially, and is measured to completion rather than to enqueue.",
     "Concurrency 4 means a different thing to each entrant — see `concurrency_model` on every row.",
     "Each entrant runs with its own defaults. No tuning was applied to any of them.",
-    "Redis is remote (Redis Cloud, ap-south-1), 38.64 ms average round trip. Every Redis-backed entrant pays that floor on every command, so the absolute numbers are a property of this link as much as of the engines. A colocated Redis moves all of them.",
+    "Redis is remote (Redis Cloud), 36.57 ms average round trip. Every Redis-backed entrant pays that floor on every command, so the absolute numbers are a property of this link as much as of the engines. A colocated Redis moves all of them.",
     "The SQLite rows are a different deployment, not a faster one: a local file against a network service. They are here because no-broker is what FlexiQ is for, not so the local number can stand in for the networked one.",
     "The Redis server's eviction policy is `volatile-lru`, not `noeviction`. Under memory pressure it may drop queued jobs — that affects every Redis-backed entrant equally, but it is a durability caveat on the run rather than a performance one.",
     "One producer submits as fast as it can, so latency here is end-to-end under a load an entrant may not keep up with. Each row records `drain.backlog_at_submit_end` — how many of its jobs were still unfinished the moment submission stopped. Where that is a large share of the run, the percentiles are mostly time spent queued rather than the cost of handling one job, and the completion rate is the result to read. Every entrant received the identical load.",
-    "The host was not idle at the start of the run (1-minute load average 1.29). Treat the absolute figures as a floor."
+    "`commands_per_job` is the server-wide `INFO commandstats` delta across an entrant's submit and drain, divided by its job count. It is approximate: on a shared Redis other clients' commands land in the same delta, and the completion writes of up to `concurrency` jobs at each edge of the window can fall on either side of it. It counts commands, not round trips: a pipeline, or a Lua script and the commands it issues, is one round trip but several commands."
   ]
 };

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "run_id": "202609220058543783",
-  "generated_at": "2026-09-21T19:56:33Z",
+  "run_id": "202612172211009f5c",
+  "generated_at": "2026-12-17T17:07:21Z",
   "source": "bench/run.py",
   "scenario": {
     "jobs": 500,
@@ -13,7 +13,7 @@
     "task": "decode payload, record latency, return"
   },
   "machine": {
-    "os": "Linux 7.0.0-31-generic",
+    "os": "Linux 7.0.0-44-generic",
     "arch": "x86_64",
     "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
     "cores": 12,
@@ -21,9 +21,9 @@
     "python": "3.12.12",
     "node": "v24.12.0",
     "load_avg_at_start": [
-      1.29,
-      1.26,
-      1.25
+      0.8,
+      0.54,
+      0.71
     ]
   },
   "backends": {
@@ -35,12 +35,12 @@
     "redis": {
       "kind": "remote",
       "provider": "Redis Cloud",
-      "region": "ap-south-1",
-      "version": "8.6.2",
+      "region": null,
+      "version": "8.8.0",
       "rtt_ms": {
-        "min": 35.39,
-        "avg": 38.64,
-        "max": 43.02
+        "min": 31.7,
+        "avg": 36.57,
+        "max": 66.65
       },
       "maxmemory_policy": "volatile-lru",
       "shared": true
@@ -56,27 +56,50 @@
       "concurrency_model": "4 worker threads (workers=4)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 66.602,
-        "per_second": 7.5
+        "seconds": 69.708,
+        "per_second": 7.2
       },
       "drain": {
-        "seconds": 469.07,
+        "seconds": 474.422,
         "per_second": 1.1,
-        "backlog_at_submit_end": 435
+        "backlog_at_submit_end": 430
       },
       "latency_ms": {
         "count": 500,
-        "p50": 217307.73,
-        "p95": 384329.61,
-        "p99": 395772.68,
-        "max": 402595.51,
-        "mean": 207807.25
+        "p50": 194350.51,
+        "p95": 385088.42,
+        "p99": 397622.15,
+        "max": 404984.6,
+        "mean": 199491.94
       },
       "idle": {
         "window_s": 30.0,
         "cpu_pct": 0.47,
-        "rss_mb": 45.7,
+        "rss_mb": 45.1,
         "processes": 1
+      },
+      "commands_per_job": 50.33,
+      "commands_by_name": {
+        "get": 9.96,
+        "zadd": 6.01,
+        "sadd": 6.01,
+        "set": 5.01,
+        "del": 4.02,
+        "srem": 4.01,
+        "zrem": 4.01,
+        "evalsha": 2.33,
+        "smembers": 1.14,
+        "zrangebyscore": 1.08,
+        "exec": 1.0,
+        "multi": 1.0,
+        "mget": 1.0,
+        "sismember": 1.0,
+        "hget": 0.87,
+        "hello": 0.65,
+        "hset": 0.63,
+        "pexpireat": 0.32,
+        "ping": 0.14,
+        "scan": 0.13
       }
     },
     {
@@ -88,27 +111,42 @@
       "concurrency_model": "4 prefork processes (-c 4, Celery's default pool)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 17.096,
-        "per_second": 29.2
+        "seconds": 18.893,
+        "per_second": 26.5
       },
       "drain": {
-        "seconds": 35.222,
-        "per_second": 14.2,
-        "backlog_at_submit_end": 261
+        "seconds": 38.538,
+        "per_second": 13.0,
+        "backlog_at_submit_end": 256
       },
       "latency_ms": {
         "count": 500,
-        "p50": 9086.83,
-        "p95": 17243.96,
-        "p99": 17976.98,
-        "max": 18159.83,
-        "mean": 9107.55
+        "p50": 9662.97,
+        "p95": 18713.0,
+        "p99": 19481.86,
+        "max": 19682.21,
+        "mean": 9787.57
       },
       "idle": {
         "window_s": 30.0,
         "cpu_pct": 0.07,
-        "rss_mb": 212.3,
+        "rss_mb": 211.9,
         "processes": 5
+      },
+      "commands_per_job": 10.32,
+      "commands_by_name": {
+        "exec": 2.04,
+        "multi": 2.04,
+        "brpop": 1.02,
+        "hdel": 1.02,
+        "hset": 1.02,
+        "zadd": 1.02,
+        "zrem": 1.02,
+        "lpush": 1.0,
+        "ping": 0.1,
+        "hello": 0.05,
+        "llen": 0.01,
+        "sadd": 0.0
       }
     },
     {
@@ -120,27 +158,49 @@
       "concurrency_model": "1 process x 4 threads (--processes 1 --threads 4)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 21.292,
-        "per_second": 23.5
+        "seconds": 17.293,
+        "per_second": 28.9
       },
       "drain": {
-        "seconds": 21.329,
-        "per_second": 23.4,
+        "seconds": 17.297,
+        "per_second": 28.9,
         "backlog_at_submit_end": 1
       },
       "latency_ms": {
         "count": 500,
-        "p50": 48.76,
-        "p95": 150.85,
-        "p99": 278.17,
-        "max": 552.92,
-        "mean": 66.95
+        "p50": 40.42,
+        "p95": 65.81,
+        "p99": 191.63,
+        "max": 483.69,
+        "mean": 47.79
       },
       "idle": {
         "window_s": 30.0,
-        "cpu_pct": 0.13,
+        "cpu_pct": 0.1,
         "rss_mb": 53.6,
         "processes": 2
+      },
+      "commands_per_job": 14.49,
+      "commands_by_name": {
+        "evalsha": 3.09,
+        "zadd": 3.08,
+        "lpop": 2.06,
+        "hset": 1.01,
+        "rpush": 1.01,
+        "sadd": 1.01,
+        "srem": 1.01,
+        "hdel": 1.01,
+        "hmget": 0.96,
+        "hello": 0.09,
+        "ping": 0.07,
+        "type": 0.05,
+        "del": 0.01,
+        "zrangebyscore": 0.01,
+        "brpop": 0.0,
+        "scan": 0.0,
+        "exec": 0.0,
+        "multi": 0.0,
+        "unlink": 0.0
       }
     },
     {
@@ -152,27 +212,51 @@
       "concurrency_model": "4 `rq worker` processes (forks a child per job \u2014 RQ's default)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 35.897,
-        "per_second": 13.9
+        "seconds": 33.581,
+        "per_second": 14.9
       },
       "drain": {
-        "seconds": 111.05,
-        "per_second": 4.5,
-        "backlog_at_submit_end": 339
+        "seconds": 109.512,
+        "per_second": 4.6,
+        "backlog_at_submit_end": 344
       },
       "latency_ms": {
         "count": 500,
-        "p50": 37521.51,
-        "p95": 71311.83,
-        "p99": 74303.08,
-        "max": 75221.71,
-        "mean": 37634.18
+        "p50": 37014.15,
+        "p95": 71909.94,
+        "p99": 75322.99,
+        "max": 75998.58,
+        "mean": 37628.26
       },
       "idle": {
         "window_s": 30.0,
         "cpu_pct": 0.0,
-        "rss_mb": 131.7,
+        "rss_mb": 131.6,
         "processes": 4
+      },
+      "commands_per_job": 60.26,
+      "commands_by_name": {
+        "hset": 19.02,
+        "expire": 11.01,
+        "exec": 6.01,
+        "multi": 6.01,
+        "zadd": 3.0,
+        "zrem": 2.0,
+        "del": 1.0,
+        "exists": 1.0,
+        "hdel": 1.0,
+        "hincrby": 1.0,
+        "hincrbyfloat": 1.0,
+        "lrem": 1.0,
+        "persist": 1.0,
+        "smembers": 1.0,
+        "xadd": 1.0,
+        "blmove": 1.0,
+        "hgetall": 1.0,
+        "rpush": 1.0,
+        "sadd": 1.0,
+        "hello": 0.16,
+        "ping": 0.03
       }
     },
     {
@@ -184,27 +268,67 @@
       "concurrency_model": "4 concurrent jobs in one process (concurrency: 4)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 21.196,
-        "per_second": 23.6
+        "seconds": 17.157,
+        "per_second": 29.1
       },
       "drain": {
-        "seconds": 21.203,
-        "per_second": 23.6,
-        "backlog_at_submit_end": 1
+        "seconds": 17.195,
+        "per_second": 29.1,
+        "backlog_at_submit_end": 4
       },
       "latency_ms": {
         "count": 500,
-        "p50": 64.92,
-        "p95": 155.6,
-        "p99": 198.92,
-        "max": 450.64,
-        "mean": 73.18
+        "p50": 48.98,
+        "p95": 149.16,
+        "p99": 168.28,
+        "max": 388.04,
+        "mean": 62.1
       },
       "idle": {
         "window_s": 30.0,
-        "cpu_pct": 0.0,
-        "rss_mb": 96.2,
+        "cpu_pct": 0.03,
+        "rss_mb": 92.7,
         "processes": 1
+      },
+      "commands_per_job": 39.47,
+      "commands_by_name": {
+        "xadd": 4.17,
+        "hmget": 3.69,
+        "zadd": 3.12,
+        "evalsha": 2.65,
+        "hget": 2.08,
+        "hmset": 2.08,
+        "hincrby": 2.08,
+        "rpoplpush": 1.61,
+        "zrangebyscore": 1.61,
+        "del": 1.61,
+        "hset": 1.05,
+        "srem": 1.05,
+        "zcard": 1.05,
+        "incr": 1.04,
+        "lpush": 1.04,
+        "set": 1.04,
+        "exists": 1.04,
+        "hgetall": 1.04,
+        "xtrim": 1.04,
+        "get": 1.04,
+        "lrem": 1.04,
+        "scard": 1.04,
+        "zpopmin": 0.57,
+        "zrange": 0.57,
+        "llen": 0.54,
+        "bzpopmin": 0.36,
+        "hello": 0.06,
+        "type": 0.05,
+        "ping": 0.04,
+        "unlink": 0.01,
+        "eval": 0.01,
+        "scan": 0.01,
+        "exec": 0.01,
+        "expire": 0.01,
+        "multi": 0.01,
+        "lrange": 0.0,
+        "smembers": 0.0
       }
     },
     {
@@ -216,27 +340,51 @@
       "concurrency_model": "4 concurrent jobs in one process (concurrency: 4)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 64.23,
-        "per_second": 7.8
+        "seconds": 72.971,
+        "per_second": 6.9
       },
       "drain": {
-        "seconds": 608.132,
-        "per_second": 0.8,
-        "backlog_at_submit_end": 447
+        "seconds": 546.526,
+        "per_second": 0.9,
+        "backlog_at_submit_end": 434
       },
       "latency_ms": {
         "count": 500,
-        "p50": 280714.27,
-        "p95": 520533.6,
-        "p99": 541480.8,
-        "max": 544659.56,
-        "mean": 276666.71
+        "p50": 254822.07,
+        "p95": 453616.99,
+        "p99": 470315.37,
+        "max": 473892.44,
+        "mean": 247165.57
       },
       "idle": {
         "window_s": 30.0,
-        "cpu_pct": 0.47,
-        "rss_mb": 94.6,
+        "cpu_pct": 0.6,
+        "rss_mb": 95.2,
         "processes": 1
+      },
+      "commands_per_job": 56.25,
+      "commands_by_name": {
+        "get": 13.11,
+        "sadd": 5.99,
+        "zadd": 5.99,
+        "set": 4.99,
+        "zrem": 3.99,
+        "srem": 3.99,
+        "del": 3.99,
+        "hget": 2.83,
+        "evalsha": 2.41,
+        "smembers": 1.37,
+        "zrangebyscore": 1.06,
+        "mget": 1.0,
+        "sismember": 1.0,
+        "exec": 1.0,
+        "multi": 1.0,
+        "hello": 0.9,
+        "hset": 0.79,
+        "pexpireat": 0.4,
+        "ping": 0.26,
+        "scan": 0.18,
+        "hgetall": 0.0
       }
     },
     {
@@ -248,25 +396,25 @@
       "concurrency_model": "4 worker threads (workers=4)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 0.092,
-        "per_second": 5417.7
+        "seconds": 0.08,
+        "per_second": 6265.0
       },
       "drain": {
-        "seconds": 3.489,
-        "per_second": 143.3,
-        "backlog_at_submit_end": 484
+        "seconds": 4.016,
+        "per_second": 124.5,
+        "backlog_at_submit_end": 492
       },
       "latency_ms": {
         "count": 500,
-        "p50": 1702.36,
-        "p95": 3247.31,
-        "p99": 3346.9,
-        "max": 3397.41,
-        "mean": 1699.53
+        "p50": 1820.91,
+        "p95": 3775.38,
+        "p99": 3884.75,
+        "max": 3936.48,
+        "mean": 1878.1
       },
       "idle": {
         "window_s": 30.0,
-        "cpu_pct": 0.27,
+        "cpu_pct": 0.23,
         "rss_mb": 50.4,
         "processes": 1
       }
@@ -280,33 +428,33 @@
       "concurrency_model": "4 concurrent jobs in one process (concurrency: 4)",
       "enqueue": {
         "jobs": 500,
-        "seconds": 0.109,
-        "per_second": 4569.4
+        "seconds": 0.611,
+        "per_second": 818.0
       },
       "drain": {
-        "seconds": 0.647,
-        "per_second": 772.2,
-        "backlog_at_submit_end": 481
+        "seconds": 1.876,
+        "per_second": 266.5,
+        "backlog_at_submit_end": 309
       },
       "latency_ms": {
         "count": 500,
-        "p50": 330.89,
-        "p95": 526.82,
-        "p99": 534.44,
-        "max": 538.3,
-        "mean": 329.94
+        "p50": 530.66,
+        "p95": 1238.51,
+        "p99": 1257.79,
+        "max": 1264.85,
+        "mean": 558.64
       },
       "idle": {
         "window_s": 30.0,
         "cpu_pct": 0.2,
-        "rss_mb": 99.3,
+        "rss_mb": 101.5,
         "processes": 1
       }
     }
   ],
   "cleanup": {
-    "baseline_keys": 1758,
-    "final_keys": 1758,
+    "baseline_keys": 0,
+    "final_keys": 0,
     "delta": 0,
     "clean": true,
     "leftovers": []
@@ -315,10 +463,10 @@
     "Every entrant runs its workers and its producer as separate processes, submits serially, and is measured to completion rather than to enqueue.",
     "Concurrency 4 means a different thing to each entrant \u2014 see `concurrency_model` on every row.",
     "Each entrant runs with its own defaults. No tuning was applied to any of them.",
-    "Redis is remote (Redis Cloud, ap-south-1), 38.64 ms average round trip. Every Redis-backed entrant pays that floor on every command, so the absolute numbers are a property of this link as much as of the engines. A colocated Redis moves all of them.",
+    "Redis is remote (Redis Cloud), 36.57 ms average round trip. Every Redis-backed entrant pays that floor on every command, so the absolute numbers are a property of this link as much as of the engines. A colocated Redis moves all of them.",
     "The SQLite rows are a different deployment, not a faster one: a local file against a network service. They are here because no-broker is what FlexiQ is for, not so the local number can stand in for the networked one.",
     "The Redis server's eviction policy is `volatile-lru`, not `noeviction`. Under memory pressure it may drop queued jobs \u2014 that affects every Redis-backed entrant equally, but it is a durability caveat on the run rather than a performance one.",
     "One producer submits as fast as it can, so latency here is end-to-end under a load an entrant may not keep up with. Each row records `drain.backlog_at_submit_end` \u2014 how many of its jobs were still unfinished the moment submission stopped. Where that is a large share of the run, the percentiles are mostly time spent queued rather than the cost of handling one job, and the completion rate is the result to read. Every entrant received the identical load.",
-    "The host was not idle at the start of the run (1-minute load average 1.29). Treat the absolute figures as a floor."
+    "`commands_per_job` is the server-wide `INFO commandstats` delta across an entrant's submit and drain, divided by its job count. It is approximate: on a shared Redis other clients' commands land in the same delta, and the completion writes of up to `concurrency` jobs at each edge of the window can fall on either side of it. It counts commands, not round trips: a pipeline, or a Lua script and the commands it issues, is one round trip but several commands."
   ]
 }
