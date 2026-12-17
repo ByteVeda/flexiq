@@ -73,9 +73,7 @@ slowest entrant in the run, and not by a little.
 
 The reason is round trips, and the harness counts them rather than asserting
 them: the **Cmds/job** column above is each Redis entrant's `INFO commandstats`
-delta across its submit and drain, divided by its job count. It is the one
-figure here that does not depend on the link — it explains a slow run on a
-36 ms hop and predicts a fast one on a local socket. Commands a Lua script
+delta across its submit and drain, divided by its job count. Commands a Lua script
 issues count individually, so a claim script is one round trip but several
 commands; the artifact keeps the per-command split in `commands_by_name`.
 A run published before the harness counted shows the column as "—".
