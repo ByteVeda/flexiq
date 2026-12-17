@@ -41,8 +41,10 @@ def notes_for(
     ]
     if redis and redis.get("kind") == "remote":
         rtt = redis.get("rtt_ms", {})
+        # Newer hostnames carry no region; a literal "None" would read as data.
+        where = ", ".join(str(p) for p in (redis.get("provider"), redis.get("region")) if p)
         notes.append(
-            f"Redis is remote ({redis.get('provider')}, {redis.get('region')}), "
+            f"Redis is remote ({where}), "
             f"{rtt.get('avg')} ms average round trip. Every Redis-backed entrant pays "
             "that floor on every command, so the absolute numbers are a property of "
             "this link as much as of the engines. A colocated Redis moves all of them."
