@@ -109,12 +109,14 @@ is the point of the harness being in the repository.
 
 ### Commands per job
 
-Every Redis-backed row carries `commands_per_job`, the one figure that does not
-move with the link. The harness reads `INFO commandstats` once after warmup and
+Every Redis-backed row carries `commands_per_job`, the Redis command traffic
+each job cost in that run. The harness reads `INFO commandstats` once after warmup and
 once after the measured drain, takes the delta, removes its own `INFO`, and
 divides by the job count; `commands_by_name` keeps the per-command split. The
 window is submit plus drain, so warmup and the idle window are out and a
-worker's polling and heartbeats during the drain are in.
+worker's polling and heartbeats during the drain are in. That makes it depend
+on the link: a slower one stretches the drain, and a poller spends more
+commands waiting through it.
 
 - **Exact on a dedicated Redis, approximate on a shared one.** The counters are
   server-wide, so another client's traffic during the window lands in the
