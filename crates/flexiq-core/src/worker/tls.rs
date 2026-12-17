@@ -265,6 +265,8 @@ fn tls_error(error: rustls::Error) -> io::Error {
 /// The workspace compiles rustls with both ring and aws-lc-rs, and with two
 /// compiled in the `builder()` shorthands have no default to pick and panic, so
 /// the provider is always named.
+// ring is deprecated (no post-quantum kx) since rustls 0.23.48; kept to avoid aws-lc's C build.
+#[allow(deprecated)]
 pub fn provider() -> Arc<CryptoProvider> {
     Arc::new(rustls::crypto::ring::default_provider())
 }
