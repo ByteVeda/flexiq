@@ -73,6 +73,8 @@ const runtimes = artifact.runtimes
       max: runtime.latency_ms.max,
     },
     idle: { cpuPct: runtime.idle.cpu_pct, rssMb: runtime.idle.rss_mb },
+    // Null on SQLite rows and on artifacts from before the harness counted it.
+    commandsPerJob: runtime.commands_per_job ?? null,
   }));
 
 if (runtimes.length === 0) {
@@ -134,6 +136,8 @@ export interface BenchmarkRuntime {
   backlogAtSubmitEnd: number | null;
   latencyMs: { p50: number; p95: number; p99: number; max: number };
   idle: { cpuPct: number; rssMb: number };
+  /** Redis commands per job from an \`INFO commandstats\` delta; null off Redis. */
+  commandsPerJob: number | null;
 }
 
 export interface BenchmarkRun {

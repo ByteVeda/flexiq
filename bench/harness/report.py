@@ -41,8 +41,10 @@ def notes_for(
     ]
     if redis and redis.get("kind") == "remote":
         rtt = redis.get("rtt_ms", {})
+        # Newer hostnames carry no region; a literal "None" would read as data.
+        where = ", ".join(str(p) for p in (redis.get("provider"), redis.get("region")) if p)
         notes.append(
-            f"Redis is remote ({redis.get('provider')}, {redis.get('region')}), "
+            f"Redis is remote ({where}), "
             f"{rtt.get('avg')} ms average round trip. Every Redis-backed entrant pays "
             "that floor on every command, so the absolute numbers are a property of "
             "this link as much as of the engines. A colocated Redis moves all of them."
@@ -68,6 +70,16 @@ def notes_for(
             "percentiles are mostly time spent queued rather than the cost of handling "
             "one job, and the completion rate is the result to read. Every entrant "
             "received the identical load."
+        )
+    if runtimes and any("commands_per_job" in runtime for runtime in runtimes):
+        notes.append(
+            "`commands_per_job` is the server-wide `INFO commandstats` delta across an "
+            "entrant's submit and drain, divided by its job count. It is approximate: "
+            "on a shared Redis other clients' commands land in the same delta, and the "
+            "completion writes of up to `concurrency` jobs at each edge of the window "
+            "can fall on either side of it. It counts commands, not round trips: a "
+            "pipeline, or a Lua script and the commands it issues, is one round trip "
+            "but several commands."
         )
     load = machine.get("load_avg_at_start") or [0]
     if load[0] > 1.0:
@@ -113,8 +125,8 @@ def table(artifact: dict[str, Any]) -> str:
     """A markdown table of the run, losses included, in the artifact's own order."""
     header = (
         "| runtime | backend | enqueue/s | drain/s | p50 ms | p95 ms | p99 ms | "
-        "idle CPU % | idle RSS MB |\n"
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|"
+        "idle CPU % | idle RSS MB | cmds/job |\n"
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"
     )
     rows = []
     for runtime in artifact["runtimes"]:
@@ -122,13 +134,14 @@ def table(artifact: dict[str, Any]) -> str:
             # Same column count as every other row: a short row renders as a
             # broken table, and a failed entrant should read as a result.
             reason = runtime["error"][:60]
-            rows.append(f"| {runtime['id']} | failed: {reason} |" + " — |" * 7)
+            rows.append(f"| {runtime['id']} | failed: {reason} |" + " — |" * 8)
             continue
         latency = runtime["latency_ms"]
         rows.append(
             f"| {runtime['id']} | {runtime['backend']} "
             f"| {runtime['enqueue']['per_second']} | {runtime['drain']['per_second']} "
             f"| {latency['p50']} | {latency['p95']} | {latency['p99']} "
-            f"| {runtime['idle']['cpu_pct']} | {runtime['idle']['rss_mb']} |"
+            f"| {runtime['idle']['cpu_pct']} | {runtime['idle']['rss_mb']} "
+            f"| {runtime.get('commands_per_job', '—')} |"
         )
     return "\n".join([header, *rows])

@@ -27,6 +27,7 @@ import redis
 _PROVIDERS = (
     ("cloud.redislabs.com", "Redis Cloud"),
     ("redns.redis-cloud.com", "Redis Cloud"),
+    ("db.redis.io", "Redis Cloud"),
     ("upstash.io", "Upstash"),
     ("cache.amazonaws.com", "AWS ElastiCache"),
 )

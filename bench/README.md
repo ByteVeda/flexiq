@@ -107,6 +107,31 @@ FlexiQ is for, not so the local number can stand in for the networked one.
 Re-run it against a colocated Redis and every absolute figure will move. That
 is the point of the harness being in the repository.
 
+### Commands per job
+
+Every Redis-backed row carries `commands_per_job`, the Redis command traffic
+each job cost in that run. The harness reads `INFO commandstats` once after warmup and
+once after the measured drain, takes the delta, removes its own `INFO`, and
+divides by the job count; `commands_by_name` keeps the per-command split. The
+window is submit plus drain, so warmup and the idle window are out and a
+worker's polling and heartbeats during the drain are in. That makes it depend
+on the link: a slower one stretches the drain, and a poller spends more
+commands waiting through it.
+
+- **Approximate, more so on a shared Redis.** The counters are server-wide, so
+  another client's traffic during the window lands in the delta.
+- **The edges are fuzzy by up to one batch of jobs.** Each sample is taken when
+  the latency sink holds enough records, and a record is written inside the
+  task body, before the worker's completion writes. The last warmup jobs'
+  completion can land inside the window and the last measured jobs' outside
+  it. The two roughly cancel; neither is more than `concurrency` jobs.
+- **Read, never reset.** `CONFIG RESETSTAT` is not the harness's to call on a
+  server it does not own, for the same reason it never calls `FLUSHDB`.
+- **Commands, not round trips.** A pipeline sends several commands in one round
+  trip, and Redis counts the commands a Lua script runs as well as the script
+  itself, so an engine that uses either spends fewer round trips than this
+  number.
+
 ## Pins
 
 Every dependency is pinned exactly — [`pyproject.toml`](pyproject.toml) with

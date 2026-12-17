@@ -138,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             names=names,
             bench_root=BENCH_ROOT,
             redis_url=redis_url,
+            scope=scope,
         )
         print(
             f"→ {adapter.id} ({scenario.jobs} jobs, concurrency {scenario.concurrency})",
