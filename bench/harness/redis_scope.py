@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
 import redis
 
@@ -63,6 +63,29 @@ class RunNames:
         return f"bench_task_{adapter}_{self.run_id}"
 
 
+def commands_per_job(
+    before: dict[str, int], after: dict[str, int], jobs: int
+) -> dict[str, object]:
+    """Per-job Redis commands between two ``command_calls`` readings.
+
+    The ``before`` reading is itself an ``INFO`` the ``after`` one counts, so
+    one is taken back out; nothing else the harness sends lands in the window.
+
+    >>> commands_per_job({"info": 3, "get": 10}, {"info": 4, "get": 30, "set": 5}, 10)
+    {'commands_per_job': 2.5, 'commands_by_name': {'get': 2.0, 'set': 0.5}}
+    """
+    delta = {name: calls - before.get(name, 0) for name, calls in after.items()}
+    delta["info"] = delta.get("info", 0) - 1
+    spent = {name: count for name, count in delta.items() if count > 0}
+    return {
+        "commands_per_job": round(sum(spent.values()) / jobs, 2),
+        "commands_by_name": {
+            name: round(count / jobs, 2)
+            for name, count in sorted(spent.items(), key=lambda item: (-item[1], item[0]))
+        },
+    }
+
+
 class RedisScope:
     """A keyspace snapshot around one adapter's run, and the cleanup that follows."""
 
@@ -76,6 +99,17 @@ class RedisScope:
     def dbsize(self) -> int:
         # redis-py types every command as sync-or-async; this client is sync.
         return int(cast(int, self._client.dbsize()))
+
+    def command_calls(self) -> dict[str, int]:
+        """Server-wide call count per command, from ``INFO commandstats``.
+
+        Read, never reset: ``CONFIG RESETSTAT`` on a server the harness does
+        not own is the same trespass as ``FLUSHDB``.
+        """
+        stats = cast(dict[str, Any], self._client.info("commandstats"))
+        return {
+            name.removeprefix("cmdstat_"): int(entry["calls"]) for name, entry in stats.items()
+        }
 
     def snapshot(self) -> set[str]:
         """Every key name on the server. One sweep, batched so the RTT is paid once per 500."""

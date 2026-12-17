@@ -20,7 +20,7 @@ from typing import Any
 
 from harness import idle, latency
 from harness.process import BenchError, Worker, wait_until
-from harness.redis_scope import RunNames
+from harness.redis_scope import RedisScope, RunNames, commands_per_job
 from harness.scenario import Scenario
 
 
@@ -34,6 +34,8 @@ class RunContext:
     names: RunNames
     bench_root: Path
     redis_url: str | None = None
+    #: Present only when the run touches Redis; reads ``INFO commandstats``.
+    scope: RedisScope | None = None
 
     @property
     def sink(self) -> Path:
@@ -135,6 +137,11 @@ class Adapter(ABC):
                 what=f"{self.id} warmup ({scenario.warmup_jobs} jobs)",
             )
 
+            # Command counts bracket submit + drain only: warmup and the idle
+            # window stay out, the polling and heartbeats of a drain stay in.
+            scope = ctx.scope if self.needs_redis else None
+            calls_before = scope.command_calls() if scope else None
+
             submitted = self.enqueue(ctx, scenario.warmup_jobs, scenario.jobs)
             wait_until(
                 lambda: (
@@ -144,6 +151,11 @@ class Adapter(ABC):
                 workers=workers,
                 timeout_s=scenario.drain_timeout_s,
                 what=f"{self.id} drain ({scenario.jobs} jobs)",
+            )
+            commands = (
+                commands_per_job(calls_before, scope.command_calls(), scenario.jobs)
+                if scope and calls_before is not None
+                else {}
             )
 
             records = latency.measured(latency.read_records(ctx.sink), scenario.warmup_jobs)
@@ -184,6 +196,7 @@ class Adapter(ABC):
             },
             "latency_ms": latency.summarise([r.latency_ms for r in records]),
             "idle": idle_stats,
+            **commands,
             "job_ids": [*warm.job_ids, *submitted.job_ids],
         }
 
