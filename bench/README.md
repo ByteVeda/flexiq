@@ -118,9 +118,13 @@ worker's polling and heartbeats during the drain are in. That makes it depend
 on the link: a slower one stretches the drain, and a poller spends more
 commands waiting through it.
 
-- **Exact on a dedicated Redis, approximate on a shared one.** The counters are
-  server-wide, so another client's traffic during the window lands in the
-  delta.
+- **Approximate, more so on a shared Redis.** The counters are server-wide, so
+  another client's traffic during the window lands in the delta.
+- **The edges are fuzzy by up to one batch of jobs.** Each sample is taken when
+  the latency sink holds enough records, and a record is written inside the
+  task body, before the worker's completion writes. The last warmup jobs'
+  completion can land inside the window and the last measured jobs' outside
+  it. The two roughly cancel; neither is more than `concurrency` jobs.
 - **Read, never reset.** `CONFIG RESETSTAT` is not the harness's to call on a
   server it does not own, for the same reason it never calls `FLUSHDB`.
 - **Commands, not round trips.** A pipeline sends several commands in one round

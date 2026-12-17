@@ -72,9 +72,10 @@ def notes_for(
     if runtimes and any("commands_per_job" in runtime for runtime in runtimes):
         notes.append(
             "`commands_per_job` is the server-wide `INFO commandstats` delta across an "
-            "entrant's submit and drain, divided by its job count. It is exact on a "
-            "dedicated Redis and approximate on a shared one, where other clients' "
-            "commands land in the same delta. It counts commands, not round trips: a "
+            "entrant's submit and drain, divided by its job count. It is approximate: "
+            "on a shared Redis other clients' commands land in the same delta, and the "
+            "completion writes of up to `concurrency` jobs at each edge of the window "
+            "can fall on either side of it. It counts commands, not round trips: a "
             "pipeline, or a Lua script and the commands it issues, is one round trip "
             "but several commands."
         )
