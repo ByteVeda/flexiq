@@ -71,11 +71,13 @@ hand this harness exists to avoid.
 Against a Redis that is a network hop away, FlexiQ's Redis backend is the
 slowest entrant in the run, and not by a little.
 
-The reason is round trips, and the harness counts them rather than asserting
-them: the **Cmds/job** column above is each Redis entrant's `INFO commandstats`
-delta across its submit and drain, divided by its job count. Commands a Lua script
-issues count individually, so a claim script is one round trip but several
-commands; the artifact keeps the per-command split in `commands_by_name`.
+The harness counts the Redis work behind that rather than asserting it: the
+**Cmds/job** column above is each Redis entrant's `INFO commandstats` delta
+across its submit and drain, divided by its job count. That is a count of
+commands, not round trips — a pipeline, or a Lua script and the commands it
+issues, is one round trip but several commands — and it includes whatever a
+worker polls while the drain runs. The artifact keeps the per-command split in
+`commands_by_name`.
 A run published before the harness counted shows the column as "—".
 
 FlexiQ also pays on idle. Its scheduler polls — `scheduler_poll_interval_ms`
