@@ -19,7 +19,10 @@ build/
 .pytest_cache
 .ruff_cache/
 .claude/
+.codex/
+.agents/
 CLAUDE.md
+AGENTS.md
 
 # Virtual environments
 .venv/
