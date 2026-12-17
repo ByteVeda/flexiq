@@ -115,6 +115,8 @@ class AsyncQueueMixin:
         def replay_history(self, job_id: str) -> list[dict]: ...
         def circuit_breakers(self) -> list[dict]: ...
         def workers(self) -> list[dict]: ...
+        def enqueue(self, *args: Any, **kwargs: Any) -> JobResult: ...
+        def enqueue_many(self, *args: Any, **kwargs: Any) -> list[JobResult]: ...
         def run_worker(
             self,
             queues: Sequence[str] | None = ...,
@@ -266,11 +268,11 @@ class AsyncQueueMixin:
         fifteen-plus options and mirroring them positionally would fix an order
         that the sync signature is free to grow past.
         """
-        return await self._run_sync(self.enqueue, **kwargs)  # type: ignore[attr-defined]
+        return await self._run_sync(self.enqueue, **kwargs)
 
     async def aenqueue_many(self, **kwargs: Any) -> list[JobResult]:
         """Async version of :meth:`enqueue_many`."""
-        return await self._run_sync(self.enqueue_many, **kwargs)  # type: ignore[attr-defined]
+        return await self._run_sync(self.enqueue_many, **kwargs)
 
     async def apurge_completed(self, older_than: int = 86400) -> int:
         """Async version of :meth:`purge_completed`."""
