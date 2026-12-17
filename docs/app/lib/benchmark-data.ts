@@ -16,6 +16,8 @@ export interface BenchmarkRuntime {
   backlogAtSubmitEnd: number | null;
   latencyMs: { p50: number; p95: number; p99: number; max: number };
   idle: { cpuPct: number; rssMb: number };
+  /** Redis commands per job from an `INFO commandstats` delta; null off Redis. */
+  commandsPerJob: number | null;
 }
 
 export interface BenchmarkRun {
@@ -89,7 +91,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0.47,
         "rssMb": 45.7
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "celery-redis",
@@ -110,7 +113,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0.07,
         "rssMb": 212.3
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "dramatiq-redis",
@@ -131,7 +135,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0.13,
         "rssMb": 53.6
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "rq-redis",
@@ -152,7 +157,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0,
         "rssMb": 131.7
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "bullmq-redis",
@@ -173,7 +179,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0,
         "rssMb": 96.2
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "flexiq-node-redis",
@@ -194,7 +201,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0.47,
         "rssMb": 94.6
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "flexiq-sqlite",
@@ -215,7 +223,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0.27,
         "rssMb": 50.4
-      }
+      },
+      "commandsPerJob": null
     },
     {
       "id": "flexiq-node-sqlite",
@@ -236,7 +245,8 @@ export const BENCHMARK: BenchmarkRun = {
       "idle": {
         "cpuPct": 0.2,
         "rssMb": 99.3
-      }
+      },
+      "commandsPerJob": null
     }
   ],
   "notes": [

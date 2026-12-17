@@ -242,6 +242,7 @@ export function BenchmarkTable() {
             <th>p99</th>
             <th>Idle CPU</th>
             <th>Idle RSS</th>
+            <th>Cmds/job</th>
           </tr>
         </thead>
         <tbody>
@@ -265,6 +266,7 @@ export function BenchmarkTable() {
               <td>{runtime.latencyMs.p99} ms</td>
               <td>{runtime.idle.cpuPct}%</td>
               <td>{runtime.idle.rssMb} MB</td>
+              <td>{runtime.commandsPerJob ?? "—"}</td>
             </tr>
           ))}
         </tbody>
