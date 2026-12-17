@@ -47,7 +47,9 @@ pub fn router(config: Arc<WebhookConfig>) -> Router {
 pub async fn serve(config: WebhookConfig, shutdown: Shutdown) -> Result<()> {
     // rustls 0.23 refuses to build a config until a provider is installed, and
     // nothing else in this process does it. An `Err` means another crate got
-    // there first, which is exactly as good.
+    // there first, which is exactly as good. ring is deprecated (no post-quantum
+    // kx) since rustls 0.23.48; kept to avoid aws-lc's C build.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
 
     let tls = RustlsConfig::from_pem_file(&config.cert, &config.key)

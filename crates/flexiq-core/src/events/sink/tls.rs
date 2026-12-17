@@ -19,6 +19,8 @@ pub(crate) fn client_config(ca_file: Option<&str>) -> Result<ClientConfig, Strin
             roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
         },
     };
+    // ring is deprecated (no post-quantum kx) since rustls 0.23.48; kept to avoid aws-lc's C build.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     Ok(ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()

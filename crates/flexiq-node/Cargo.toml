@@ -35,13 +35,14 @@ flexiq-core = { workspace = true, features = ["attach-tls"] }
 # The floor tracks what `napi-derive` expands to — cargo can't see that
 # dependency, so a lone derive bump otherwise resolves against a runtime
 # missing the prelude items it emits (3.12: `NativeBorrow{Scope,Barrier}`;
-# 3.15: `defer_native_borrow_scope`, from derive 3.7).
-napi = { version = "3.15", default-features = false, features = [
+# 3.15: `defer_native_borrow_scope`, from derive 3.7; 3.17: `alloc_class_value`,
+# from derive 3.8).
+napi = { version = "3.17", default-features = false, features = [
     "napi8",
     "tokio_rt",
     "dyn-symbols",
 ] }
-napi-derive = "3.7"
+napi-derive = "3.8"
 tokio = { workspace = true }
 crossbeam-channel = { workspace = true }
 async-trait = { workspace = true }
