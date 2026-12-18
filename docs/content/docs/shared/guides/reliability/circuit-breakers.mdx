@@ -236,7 +236,8 @@ all.
 ## Inspecting circuit breaker state
 
 Only tasks with a registered breaker show up here — plain tasks return
-nothing.
+nothing. If you remove a task's breaker config, its last state stays listed
+but no longer changes, and it gates nothing.
 
 <CodeTabs>
   <Tab sdk="python">
