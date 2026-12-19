@@ -14,6 +14,13 @@ inputs:
     description: "Directory holding the Gradle wrapper to provision."
     required: false
     default: sdks/java
+  tasks:
+    description: >-
+      Tasks to run under the same retry, for a build with no dependency cache.
+      Resolving its dependencies here keeps a rate limit on Maven Central from
+      failing the real invocation. Name tasks that run no tests.
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -21,15 +28,18 @@ runs:
     - name: Fetch the Gradle distribution and the build's plugins
       working-directory: ${{ inputs.working-directory }}
       shell: bash
+      env:
+        TASKS: ${{ inputs.tasks }}
       run: |
         # A failure inside `if` does not trip the shell's -e, so each attempt is
         # observed rather than fatal; the last one decides. The backoff is only
-        # taken when another attempt follows — sleeping after the final one adds
-        # half a minute to every genuine outage and buys nothing.
+        # taken when another attempt follows — sleeping after the final one only
+        # prolongs a genuine outage and buys nothing.
         retry() {
           local what="$1"
           shift
-          local attempts=3
+          # 100 s of backoff in total: a 429 outlasts a dropped connection.
+          local attempts=5
           local attempt=1
           while true; do
             if "$@"; then
@@ -59,3 +69,12 @@ runs:
         # whatever the build scripts declare is what gets resolved.
         retry "resolving the build's plugins" \
           ./gradlew help --no-daemon
+
+        # Neither step above touches the dependencies: those resolve lazily, in
+        # the first task that needs them.
+        if [ -n "$TASKS" ]; then
+          # Unquoted on purpose: a space-separated list of tasks.
+          # shellcheck disable=SC2086
+          retry "resolving the build's dependencies" \
+            ./gradlew $TASKS --no-daemon
+        fi
