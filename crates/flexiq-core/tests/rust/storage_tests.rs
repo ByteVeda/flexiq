@@ -5185,9 +5185,11 @@ fn sqlite_storage_tests() {
 fn redis_storage_tests() {
     use flexiq_core::RedisStorage;
 
-    // Use DB 15 to avoid interfering with other data.
-    let url = std::env::var("FLEXIQ_REDIS_TEST_URL")
-        .unwrap_or_else(|_| "redis://localhost:6379/15".to_string());
+    // No default URL: the flush below would wipe whatever Redis answered on it.
+    let Ok(url) = std::env::var("FLEXIQ_REDIS_TEST_URL") else {
+        eprintln!("Skipping Redis tests (FLEXIQ_REDIS_TEST_URL not set)");
+        return;
+    };
 
     let storage = match RedisStorage::new(&url) {
         Ok(s) => s,
@@ -5198,9 +5200,9 @@ fn redis_storage_tests() {
     };
 
     // The contract tests use fixed queue names and assert exact counts, so they
-    // need a clean DB. Flush it up front (DB 15 is the designated throwaway test
-    // database per the URL default) so the suite is deterministic across repeated
-    // local runs, not only against a fresh CI container.
+    // need a clean DB. Flush it up front so the suite is deterministic across
+    // repeated local runs, not only against a fresh CI container. The URL must
+    // name a throwaway database.
     let mut conn = storage.conn().unwrap();
     let _: () = redis::cmd("FLUSHDB").query(&mut conn).unwrap();
     drop(conn);
