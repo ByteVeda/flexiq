@@ -178,6 +178,9 @@ jobs:
         uses: ./.github/actions/provision-gradle
         with:
           working-directory: examples/polyglot/java-worker
+          # No Gradle cache here, so every dependency comes from Maven Central.
+          # Needs the local repository unpacked above.
+          tasks: installDist
 
       - name: Run the polyglot pipeline
         run: python scripts/polyglot_e2e.py --orders 3
