@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::error::Result;
 use crate::job::now_millis;
 use crate::storage::records::CircuitBreakerState as CbState;
@@ -55,12 +57,19 @@ pub struct CircuitBreakerConfig {
 /// and `CircuitState`.
 pub(crate) struct CircuitBreaker {
     storage: StorageBackend,
+    /// Tasks passed to [`Self::register`]. Outcomes of any other task skip
+    /// storage, so a row left by a removed config stays frozen. That is
+    /// harmless: dispatch only consults the breaker of a task that has a config.
+    registered: HashSet<String>,
 }
 
 impl CircuitBreaker {
     /// Build a breaker manager over `storage`.
     pub(crate) fn new(storage: StorageBackend) -> Self {
-        Self { storage }
+        Self {
+            storage,
+            registered: HashSet::new(),
+        }
     }
 
     /// Check if a task is allowed to execute. Returns true if allowed.
@@ -128,6 +137,10 @@ impl CircuitBreaker {
     /// Record a task success. In HalfOpen, tracks probes and closes when
     /// the success rate threshold is met.
     pub(crate) fn record_success(&self, task_name: &str) -> Result<()> {
+        if !self.registered.contains(task_name) {
+            return Ok(());
+        }
+
         let row = match self.storage.get_circuit_breaker(task_name)? {
             Some(r) => r,
             None => return Ok(()),
@@ -200,6 +213,10 @@ impl CircuitBreaker {
 
     /// Record a task failure. May trip the breaker open.
     pub(crate) fn record_failure(&self, task_name: &str) -> Result<()> {
+        if !self.registered.contains(task_name) {
+            return Ok(());
+        }
+
         let now = now_millis();
 
         let row = match self.storage.get_circuit_breaker(task_name)? {
@@ -297,7 +314,15 @@ impl CircuitBreaker {
     }
 
     /// Register a circuit breaker for a task (idempotent).
-    pub(crate) fn register(&self, task_name: &str, config: &CircuitBreakerConfig) -> Result<()> {
+    pub(crate) fn register(
+        &mut self,
+        task_name: &str,
+        config: &CircuitBreakerConfig,
+    ) -> Result<()> {
+        // Before the storage calls: if they fail, dispatch still gates on the
+        // config, so outcomes must still reach a row that already exists.
+        self.registered.insert(task_name.to_string());
+
         if self.storage.get_circuit_breaker(task_name)?.is_some() {
             return Ok(());
         }
@@ -320,5 +345,72 @@ impl CircuitBreaker {
         };
         self.storage.upsert_circuit_breaker(&row)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use diesel::RunQueryDsl;
+
+    use super::*;
+    use crate::storage::sqlite::SqliteStorage;
+
+    const CONFIG: CircuitBreakerConfig = CircuitBreakerConfig {
+        threshold: 2,
+        window_ms: 60_000,
+        cooldown_ms: 60_000,
+        half_open_max_probes: 1,
+        half_open_success_rate: 1.0,
+    };
+
+    fn breaker() -> (CircuitBreaker, SqliteStorage) {
+        let storage = SqliteStorage::in_memory().unwrap();
+        let breaker = CircuitBreaker::new(StorageBackend::Sqlite(storage.clone()));
+        (breaker, storage)
+    }
+
+    /// Makes every breaker read or write fail, so `Ok` proves none happened.
+    fn drop_table(storage: &SqliteStorage) {
+        diesel::sql_query("DROP TABLE circuit_breakers")
+            .execute(&mut storage.conn().unwrap())
+            .unwrap();
+    }
+
+    #[test]
+    fn unregistered_task_never_touches_storage() {
+        let (mut breaker, storage) = breaker();
+        breaker.register("guarded", &CONFIG).unwrap();
+        drop_table(&storage);
+
+        breaker.record_success("plain").unwrap();
+        breaker.record_failure("plain").unwrap();
+        assert!(breaker.record_success("guarded").is_err());
+        assert!(breaker.record_failure("guarded").is_err());
+    }
+
+    #[test]
+    fn registered_task_still_resets_and_trips() {
+        let (mut breaker, storage) = breaker();
+        breaker.register("guarded", &CONFIG).unwrap();
+        let row = || storage.get_circuit_breaker("guarded").unwrap().unwrap();
+
+        breaker.record_failure("guarded").unwrap();
+        assert_eq!(row().failure_count, 1);
+        breaker.record_success("guarded").unwrap();
+        assert_eq!(row().failure_count, 0);
+
+        breaker.record_failure("guarded").unwrap();
+        breaker.record_failure("guarded").unwrap();
+        assert_eq!(row().state, CircuitState::Open as i32);
+        assert!(!breaker.allow("guarded").unwrap());
+    }
+
+    #[test]
+    fn failed_registration_still_records_outcomes() {
+        let (mut breaker, storage) = breaker();
+        drop_table(&storage);
+
+        assert!(breaker.register("guarded", &CONFIG).is_err());
+        assert!(breaker.record_failure("guarded").is_err());
     }
 }
