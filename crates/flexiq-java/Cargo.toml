@@ -33,7 +33,7 @@ flexiq-core = { workspace = true, features = ["attach-tls"] }
 flexiq-workflows = { workspace = true, optional = true }
 flexiq-mesh = { workspace = true, optional = true }
 base64 = "0.23"
-jni = "0.21"
+jni = "0.22"
 serde = { workspace = true }
 serde_json = { workspace = true }
 once_cell = "1"
