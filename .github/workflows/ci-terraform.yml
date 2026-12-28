@@ -75,7 +75,7 @@ jobs:
           cache-dependency-path: deploy/terraform/provider/go.sum
 
       - name: Lint
-        uses: golangci/golangci-lint-action@v9.3.0
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           working-directory: deploy/terraform/provider
