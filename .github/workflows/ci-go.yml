@@ -73,7 +73,7 @@ jobs:
       # (sdks/go/.golangci.yml), so `golangci-lint run` covers gofmt too. This
       # action reads the same file the Makefile does.
       - name: Lint
-        uses: golangci/golangci-lint-action@v9.3.0
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           working-directory: sdks/go
